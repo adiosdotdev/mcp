@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Set the Claude directory icon and privacy policy, add a plugin README, and use the hosted server's OAuth discovery for sign-in.
+
 ## [1.0.3] - 2026-11-02
 
 ### Fixed

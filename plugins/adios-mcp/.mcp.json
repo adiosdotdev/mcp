@@ -2,8 +2,7 @@
   "mcpServers": {
     "adios": {
       "type": "http",
-      "url": "https://api.adios.dev/v1/mcp",
-      "auth": "oauth"
+      "url": "https://api.adios.dev/v1/mcp"
     }
   }
 }

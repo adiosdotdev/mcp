@@ -72,8 +72,26 @@ test("client extension manifests expose the hosted Adios MCP server", () => {
   assert.equal(kimiPlugin.skills, "./skills/");
   assert.equal(kimiPlugin.mcpServers.adios.url, "https://api.adios.dev/v1/mcp");
   assert.equal(claudeMarketplace.plugins[0].source, "./plugins/adios-mcp");
-  assert.equal(sharedMCP.mcpServers.adios.url, "https://api.adios.dev/v1/mcp");
+  assert.deepEqual(sharedMCP.mcpServers.adios, {
+    type: "http",
+    url: "https://api.adios.dev/v1/mcp",
+  });
   assert.equal(geminiExtension.mcpServers.adios.httpUrl, "https://api.adios.dev/v1/mcp");
+});
+
+test("Claude directory listing includes the privacy policy and a square PNG icon", () => {
+  const pluginDirectory = join(repositoryDirectory, "plugins/adios-mcp");
+  const manifest = readRepositoryJSON("plugins/adios-mcp/.claude-plugin/plugin.json");
+  const icon = readFileSync(join(pluginDirectory, manifest.icon));
+
+  assert.equal(manifest.privacyPolicyUrl, "https://www.adios.dev/privacy");
+  assert.equal(icon.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(icon.toString("ascii", 12, 16), "IHDR");
+  const width = icon.readUInt32BE(16);
+  const height = icon.readUInt32BE(20);
+  assert.equal(width, height);
+  assert.ok(width >= 512 && width <= 2048);
+  assert.ok(icon.length < 2_000_000);
 });
 
 test("root client extension skills match the shared plugin skills", () => {
