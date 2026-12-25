@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Automate npm publication and GitHub Releases with changelog notes and the Antigravity ZIP for stable version tags.
+
 ## [1.0.5] - 2026-12-25
 
 ### Added

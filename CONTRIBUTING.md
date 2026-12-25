@@ -29,3 +29,22 @@ and list its workspaces. Test Remote Agents after the API accepts Google's
 For the Claude directory, select `adiosdotdev/mcp` and set the plugin path to `plugins/adios-mcp`. Check the listing icon before the first portal save or submission.
 
 Use an imperative commit subject, such as `Update Adios tool reference`.
+
+## Release a stable version
+
+1. Update the package, lockfile, and client manifest versions together. Move
+   the release notes from Unreleased to a section headed `## [X.Y.Z] - YYYY-MM-DD`.
+2. Run `npm run check` and the client checks above, then land the release on
+   `main`. Run **Actions → Release → Run workflow** on main for a dry run.
+   A manual run builds the artifacts without publishing anything.
+3. Tag the release commit with `git tag vX.Y.Z` and push that tag with
+   `git push origin vX.Y.Z`. Only push a stable version newer than npm latest.
+
+The Release workflow publishes the tested launcher to npm, verifies its
+integrity, and creates a GitHub Release with that version's notes and the
+Antigravity ZIP. If npm processing times out, rerun the failed jobs. The
+workflow accepts an existing version only when its tarball matches.
+
+The npm trusted publisher is scoped to `adiosdotdev/mcp`, workflow
+`release.yml`, and the tag-only GitHub environment `npm`. Keep direct
+publishing enabled for that publisher. No npm token is needed in GitHub.

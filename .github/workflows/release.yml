@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check release commit and version
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            tag="v$(node -p "require('./package.json').version")"
+          fi
+          node scripts/prepare-release.js "$tag"
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Package and inspect release files
+        run: |
+          npm run pack:antigravity
+          unzip -t dist/adios-mcp-antigravity.zip
+          npm pack --ignore-scripts --pack-destination dist --json > pack.json
+          jq -e '.[0].files | map(.path) | sort == ["LICENSE","README.md","bin/adios-mcp.js","package.json"]' pack.json
+          npm publish ./dist/*.tgz --ignore-scripts --access public --dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*.tgz
+            dist/adios-mcp-antigravity.zip
+            dist/notes.md
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'adiosdotdev/mcp'
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: npm
+    concurrency: npm-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish the tested tarball and verify npm integrity
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          tarball="./adiosdotdev-mcp-$version.tgz"
+          expected="sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)"
+          registry=https://registry.npmjs.org
+          metadata() {
+            curl --fail --silent --show-error --retry 3 "$registry/@adiosdotdev%2fmcp"
+          }
+          info=$(metadata)
+          # A rerun after an npm success may still need to create the GitHub release.
+          if ! jq -e --arg v "$version" '.versions[$v]' <<< "$info" >/dev/null; then
+            latest=$(jq -er '."dist-tags".latest' <<< "$info")
+            if [[ "$(printf '%s\n' "$latest" "$version" | sort -V | tail -1)" != "$version" ]]; then
+              echo "Refusing to roll back npm latest from $latest to $version"
+              exit 1
+            fi
+            npm publish "$tarball" --ignore-scripts --access public --tag latest --registry="$registry"
+          fi
+          for attempt in {1..31}; do
+            if (( attempt > 1 )); then
+              sleep 15
+              info=$(metadata)
+            fi
+            actual=$(jq -r --arg v "$version" '.versions[$v].dist.integrity // empty' <<< "$info")
+            if [[ -n "$actual" ]]; then
+              [[ "$actual" == "$expected" ]] || { echo "Published tarball differs from this build"; exit 1; }
+              exit 0
+            fi
+          done
+          echo "Timed out waiting for npm to process $version"
+          exit 1
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - name: Create the GitHub release with the Antigravity ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if assets=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name'); then
+            if ! grep -Fxq adios-mcp-antigravity.zip <<< "$assets"; then
+              gh release upload "$GITHUB_REF_NAME" adios-mcp-antigravity.zip
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" adios-mcp-antigravity.zip \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
