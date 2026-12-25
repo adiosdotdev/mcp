@@ -1,11 +1,12 @@
 {
   "name": "adios-mcp",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Build, preview, deploy, and operate Adios projects through the hosted Adios MCP server.",
   "mcpServers": {
     "adios": {
-      "httpUrl": "https://api.adios.dev/v1/mcp"
+      "type": "http",
+      "url": "https://api.adios.dev/v1/mcp"
     }
   },
-  "contextFileName": "GEMINI.md"
+  "contextFileName": "rules/GEMINI.md"
 }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "adios-mcp",
+  "displayName": "Adios.dev",
+  "version": "1.0.5",
+  "description": "Build and preview apps in Adios workspaces, diagnose failures with logs, and deploy a verified build after you approve it.",
+  "logo": "plugins/adios-mcp/assets/adios-logo.png",
+  "suggestedPrompts": [
+    "List my Adios workspaces and show which previews are running.",
+    "Diagnose my latest failed Adios build using its logs.",
+    "Build and preview this project on Adios."
+  ],
+  "author": {
+    "name": "Adios Global LLC",
+    "url": "https://www.adios.dev"
+  },
+  "homepage": "https://www.adios.dev/mcp",
+  "repository": "https://github.com/adiosdotdev/mcp",
+  "license": "MIT",
+  "keywords": ["adios", "mcp", "deployment", "workspaces", "developer-tools"]
+}

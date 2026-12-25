@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "adios": {
+      "serverUrl": "https://api.adios.dev/v1/mcp"
+    }
+  }
+}

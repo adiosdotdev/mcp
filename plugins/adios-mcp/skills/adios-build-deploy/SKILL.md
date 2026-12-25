@@ -16,8 +16,9 @@ Use the `adios` MCP server to move source code through an inspectable workspace,
 5. Run `check_workspace_adios_yaml` before a build or deploy. Address exposed secrets and risky command findings before continuing.
 6. Use `lint_workspace` and `build_workspace_dev` for queued validation. Poll `get_workspace_command_status` and read `get_workspace_command_logs` until each command reaches a terminal state. Do not create duplicate commands while one is running.
 7. Start or update a preview with `prepare_workspace_preview` or `start_workspace_run`, then verify with `get_workspace_run_status` and `get_workspace_logs`.
-8. Summarize the verified revision, checks, preview URL, and remaining risks. Ask for explicit approval before `deploy_workspace` or `deploy_workload`; pass `approved=true` only after that approval.
-9. After deployment, inspect `get_workload_logs` when a workload ID is available and report the release result.
+8. Summarize the verified revision, checks, preview URL, and remaining risks. When the user requests production deployment, call `deploy_workspace` or `deploy_workload` once to prepare the exact build for explicit human approval.
+9. For `approval_required`, offer the chat review if available and include the returned Adios review link. Either decision path is sufficient. Never supply approval flags or decide on the user’s behalf. Check `get_approval_status` with the original team and approval IDs when available. Do not retry deployment to check status.
+10. After deployment, inspect `get_workload_logs` when a workload ID is available and report the release result.
 
 ## Guardrails
 

@@ -1,6 +1,6 @@
 # Adios MCP
 
-Use Adios workspaces, previews, builds, logs, and deployments from Codex, Claude Code, Gemini CLI, Kimi Code, GitHub Copilot, ChatGPT, and other MCP clients.
+Use Adios workspaces, previews, builds, logs, and deployments from Codex, Claude Code, Google Antigravity, Gemini CLI, Kimi Code, GitHub Copilot, ChatGPT, and other MCP clients.
 
 This repository packages the hosted Adios MCP service for public installation. It includes a portable Agent Plugins v1 package, Codex and Claude Code marketplace plugins, native Gemini CLI and Kimi Code extensions, two reusable workflows, connection examples, and a readable tool reference. The server runs at Adios, so users don't need to deploy anything from this repository.
 
@@ -46,6 +46,18 @@ claude plugin install adios-mcp@adios
 ```
 
 Restart Claude Code or run `/reload-plugins`, then open `/mcp` and complete OAuth for the Adios server. The plugin installs the MCP connection and both workflow skills.
+
+## Install in Google Antigravity
+
+Install the native plugin from GitHub with Antigravity CLI.
+
+```sh
+agy plugin install https://github.com/adiosdotdev/mcp
+```
+
+Open `/plugin`, expand **adios-mcp** under **Installed**, and choose **Sign in** to authorize Adios. In the Antigravity app, use **Plugins → Installed**. The plugin connects directly to the hosted server over Streamable HTTP and includes both workflow skills. Try asking “List my Adios workspaces and show which previews are running.”
+
+For a server-only setup, skip the plugin and run `agy mcp add adios https://api.adios.dev/v1/mcp`. Authenticate from `/mcp`. Configuring both can duplicate the tools.
 
 ## Install in Gemini CLI
 
@@ -141,6 +153,8 @@ Deploys, workload changes, runtime stops, remote Git pushes, pull request merges
 ```text
 .agents/plugins/marketplace.json       Codex marketplace catalog
 .claude-plugin/marketplace.json        Claude Code marketplace catalog
+.antigravity-plugin/plugin.json        Google Antigravity native manifest
+mcp_config.json                        Antigravity hosted MCP connection
 plugin.json                            Portable Agent Plugins v1 manifest
 mcp.json                               Portable npm stdio bridge configuration
 kimi.plugin.json                       Kimi Code plugin manifest
@@ -150,8 +164,8 @@ plugins/adios-mcp/.mcp.json            Hosted MCP connection
 plugins/adios-mcp/skills/              Codex and Claude Code workflows
 plugins/adios-mcp/assets/             Shared plugin branding
 gemini-extension.json                  Gemini CLI extension manifest
-GEMINI.md                              Gemini CLI extension context
-skills/                                Portable, Gemini, and Kimi workflow copies
+rules/GEMINI.md                        Antigravity and Gemini CLI guidance
+skills/                                Portable, Antigravity, Gemini, and Kimi workflows
 bin/adios-mcp.js                       npm stdio bridge command
 docs/                                  Tool and operating reference
 examples/                              Direct client configuration

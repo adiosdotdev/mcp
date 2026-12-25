@@ -76,7 +76,27 @@ test("client extension manifests expose the hosted Adios MCP server", () => {
     type: "http",
     url: "https://api.adios.dev/v1/mcp",
   });
-  assert.equal(geminiExtension.mcpServers.adios.httpUrl, "https://api.adios.dev/v1/mcp");
+  assert.deepEqual(geminiExtension.mcpServers.adios, sharedMCP.mcpServers.adios);
+});
+
+test("Antigravity loads the native HTTP server, shared rules and Adios branding", () => {
+  const manifest = readRepositoryJSON(".antigravity-plugin/plugin.json");
+  const gemini = readRepositoryJSON("gemini-extension.json");
+  assert.equal(manifest.$schema, "https://antigravity.google/schemas/v1/plugin.json");
+  assert.equal(manifest.name, "adios-mcp");
+  assert.equal(manifest.version, readRepositoryJSON("package.json").version);
+  assert.deepEqual(readRepositoryJSON("mcp_config.json"), {
+    mcpServers: { adios: { serverUrl: "https://api.adios.dev/v1/mcp" } },
+  });
+  assert.equal(gemini.contextFileName, "rules/GEMINI.md");
+  const rules = readFileSync(join(repositoryDirectory, gemini.contextFileName), "utf8");
+  for (const skill of ["adios-build-deploy", "adios-operate-debug"]) {
+    assert.ok(rules.includes(skill), `missing guidance for ${skill}`);
+  }
+  const logo = readFileSync(join(repositoryDirectory, manifest.logo));
+  assert.equal(logo.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(logo.readUInt32BE(16), logo.readUInt32BE(20));
+  assert.ok(logo.readUInt32BE(16) >= 128);
 });
 
 test("Claude directory listing includes the privacy policy and a square PNG icon", () => {
