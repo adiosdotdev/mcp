@@ -41,7 +41,9 @@ jobs:
           unzip -t dist/adios-mcp-antigravity.zip
           npm pack --ignore-scripts --pack-destination dist --json > pack.json
           jq -e '.[0].files | map(.path) | sort == ["LICENSE","README.md","bin/adios-mcp.js","package.json"]' pack.json
-          npm publish ./dist/*.tgz --ignore-scripts --access public --dry-run
+          # npm publish --dry-run rejects versions that already exist, including retries.
+          tar -xzf dist/*.tgz -C "$RUNNER_TEMP"
+          test "$(node "$RUNNER_TEMP/package/bin/adios-mcp.js" --version)" = "$(jq -r '.[0].version' pack.json)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
